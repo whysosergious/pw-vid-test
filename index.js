@@ -3,14 +3,16 @@ import { chromium } from "playwright";
 const browser = await chromium.launch({ headless: false });
 const page = await browser.newPage();
 
-await page.route("**/*.mp4", async (route) => {
-  console.log("Video URL:", route.request().url());
-  const reponse = await fetch(route.request().url());
-  const video = await reponse.arrayBuffer();
-  // analyze frames
+page.on("console", (msg) => console.log("[page console]", msg.text()));
 
-  await route.fulfill();
-});
+// await page.route("**/*.mp4", async (route) => {
+//   console.log("Video URL:", route.request().url());
+//   const reponse = await fetch(route.request().url());
+//   const video = await reponse.arrayBuffer();
+//   // analyze frames
+//
+//   await route.fulfill();
+// });
 await page.goto("https://jsfiddle.net/ya89swn6/");
 
 // doing both with DOM instead of .route
@@ -25,6 +27,9 @@ await videoHandle.evaluate((video) => {
   console.log("videoWidth =", video.videoWidth);
   console.log("videoHeight =", video.videoHeight);
   console.log("readyState =", video.readyState);
+
+  video.pause();
+  console.log("paused =", video.paused);
 });
 await videoHandle.scrollIntoViewIfNeeded();
 await videoHandle.click({ position: { x: 10, y: 10 } });
